@@ -1,0 +1,26 @@
+const express = require('express');
+const cors = require('cors');
+const mongoose = require('mongoose');
+const { connectDB } = require('./config/connDB');
+const userRouter = require('./router/userRouter');
+const { checkReq } = require('./middleware/checkREQ');
+
+const app = express();
+app.use(express.json());
+app.use(cors());
+app.use(checkReq);
+
+connectDB();
+
+app.use('/users', userRouter);
+
+mongoose.connection.once('connected', () => {
+    console.log('Connected to MongoDB');
+    app.listen(process.env.PORT || 4000, () => {
+        console.log(`User Server started on port ${process.env.PORT || 4000}`);
+    });
+});
+
+mongoose.connection.on('error', err => {
+    console.log(err);
+});
